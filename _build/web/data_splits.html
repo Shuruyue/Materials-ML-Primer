@@ -204,6 +204,8 @@ window.addEventListener("error", (e) => { const a = document.getElementById("ale
 const D = JSON.parse(document.getElementById("data").textContent);
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+// own keys only: "k in obj" is also true for names such as "toString" or "constructor" that every object inherits
+const has = (obj, k) => Object.prototype.hasOwnProperty.call(obj, k);
 const f3 = (v) => v == null ? "—" : v.toFixed(3);
 const f2 = (v) => v == null ? "—" : v.toFixed(2);
 const pct = (v, d = 0) => v == null ? "—" : (100 * v).toFixed(d) + " %";  // narrow no-break space
@@ -233,14 +235,14 @@ const times = (v) => "×" + (v / rnd).toFixed(2);
 // =================================================================== state (URL hash)
 const DEFAULT = { tab: "splits", set: "random", el: ranked[0], color: "r2", dist: "random,chemical-system groups,prototype groups,leave one element out,prospective" };
 const S = Object.assign({}, DEFAULT);
-for (const [k, v] of new URLSearchParams(location.hash.slice(1))) if (k in DEFAULT) S[k] = v;
-if (!(S.set in SETS) || S.set === "leave one element out") S.set = DEFAULT.set;
-if (!(S.el in D.loeo)) S.el = DEFAULT.el;
+for (const [k, v] of new URLSearchParams(location.hash.slice(1))) if (has(DEFAULT, k)) S[k] = v;
+if (!has(SETS, S.set) || S.set === "leave one element out") S.set = DEFAULT.set;
+if (!has(D.loeo, S.el)) S.el = DEFAULT.el;
 if (!["r2", "mae", "bias"].includes(S.color)) S.color = DEFAULT.color;
 if (!["splits", "elements", "prospective", "distance", "checks"].includes(S.tab)) S.tab = DEFAULT.tab;
 const theme = new URLSearchParams(location.search).get("theme"); if (theme === "dark" || theme === "light") document.documentElement.dataset.theme = theme;
 function saveHash() { const p = new URLSearchParams(); for (const k in DEFAULT) if (S[k] !== DEFAULT[k]) p.set(k, S[k]); history.replaceState(null, "", p.toString() ? "#" + p.toString() : location.pathname + location.search); }
-const distOn = () => new Set(S.dist.split(",").filter((s) => s in D.distance.sets));
+const distOn = () => new Set(S.dist.split(",").filter((s) => has(D.distance.sets, s)));
 
 // =================================================================== header, readouts, rail
 if (D.about.quick_test_run) { const a = $("alert"); a.hidden = false; a.textContent = "These numbers come from a short test run of the notebook (few iterations, two folds, four elements), not from the full run."; }
@@ -384,7 +386,7 @@ function renderPTable() {
   const all = Object.assign({}, D.untested, D.loeo);
   for (const e of Object.keys(all)) {
     const v = all[e], [row, col] = v.pos, gridRow = row > 8 ? (row < 9 ? 9 : 10) : row;
-    const tested = e in D.loeo; const b = el("button", "el" + (tested ? "" : " na")); b.type = "button";
+    const tested = has(D.loeo, e); const b = el("button", "el" + (tested ? "" : " na")); b.type = "button";
     b.style.gridRow = String(Math.round(gridRow)); b.style.gridColumn = String(col);
     b.append(el("b", null, e));
     if (tested) {
