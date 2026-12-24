@@ -18,6 +18,7 @@ Three parts:
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 
 import numpy as np
 from scipy import stats
@@ -29,11 +30,12 @@ def _rank_from_top(n, alpha):
     """floor((n + 1) alpha), the number l of Vovk (2012); n + 1 - l equals ceil((n + 1)(1 - alpha)).
 
     In floating point 10 * (1 - 0.7) is 3.0000000000000004 and 50 * 0.58 is 28.999999999999996, which would shift
-    the rank by one; the small tolerance undoes such rounding.
+    the rank by one. The product is therefore taken exactly, and alpha is allowed the error of a level written as a
+    decimal or as 1 - coverage (at most 2^-53 in total, for example 1 - 0.9 = 0.09999999999999998).
     """
     if not 0 < alpha < 1:
         raise ValueError("alpha must lie between 0 and 1")
-    return math.floor((n + 1) * alpha + 1e-9)
+    return math.floor((n + 1) * (Fraction(float(alpha)) + Fraction(1, 2**53)))
 
 
 def conformal_quantile(scores, alpha):

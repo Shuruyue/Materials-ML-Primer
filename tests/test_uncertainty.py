@@ -33,6 +33,10 @@ def test_coverage_beta_parameters():
         for n in (9, 19, 24, 49, 99, 149, 299, 899, 5571, 38190):
             ell = math.floor((n + 1) * Fraction(percent, 100))
             assert uq.coverage_beta(n, percent / 100) == (n + 1 - ell, ell)
+            assert uq.coverage_beta(n, 1 - (100 - percent) / 100) == (n + 1 - ell, ell)      # alpha = 1 - coverage
+    # a level just below a boundary keeps its own, larger rank
+    assert uq.coverage_beta(9, 0.3) == (7, 3)
+    assert uq.coverage_beta(9, 0.29999999999) == (8, 2)
 
 
 @pytest.mark.parametrize("n, alpha", [(50, 0.1), (200, 0.2)])
