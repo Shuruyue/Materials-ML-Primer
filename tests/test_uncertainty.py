@@ -18,6 +18,7 @@ def test_conformal_quantile_rank():
     assert uq.conformal_quantile(s, 0.5) == 5               # ceil(10 * 0.5) = 5
     assert uq.conformal_quantile(s, 0.05) == math.inf       # ceil(10 * 0.95) = 10 > n
     assert uq.conformal_quantile(s[::-1], 0.2) == 8         # order of the input does not matter
+    assert uq.conformal_quantile(s, math.nextafter(1, 0)) == 1      # never below the smallest score
     assert uq.conformal_quantile(s, 0.7) == 3               # ceil(10 * 0.3) = 3, but 10 * (1 - 0.7) > 3 in floats
     for alpha in (0, 1, 1.5):
         with pytest.raises(ValueError, match="alpha"):
