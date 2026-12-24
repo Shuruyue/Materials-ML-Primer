@@ -1,6 +1,7 @@
 """Tests of materials_ml_primer.uncertainty against closed forms and exact statistical results."""
 
 import math
+from fractions import Fraction
 
 import numpy as np
 import pytest
@@ -17,12 +18,21 @@ def test_conformal_quantile_rank():
     assert uq.conformal_quantile(s, 0.5) == 5               # ceil(10 * 0.5) = 5
     assert uq.conformal_quantile(s, 0.05) == math.inf       # ceil(10 * 0.95) = 10 > n
     assert uq.conformal_quantile(s[::-1], 0.2) == 8         # order of the input does not matter
+    assert uq.conformal_quantile(s, 0.7) == 3               # ceil(10 * 0.3) = 3, but 10 * (1 - 0.7) > 3 in floats
+    for alpha in (0, 1, 1.5):
+        with pytest.raises(ValueError, match="alpha"):
+            uq.conformal_quantile(s, alpha)
 
 
 def test_coverage_beta_parameters():
     assert uq.coverage_beta(1000, 0.1) == (901, 100)
     a, b = uq.coverage_beta(1000, 0.1)
     assert a / (a + b) == pytest.approx(0.9 * 1001 / 1001, abs=1e-3)
+    # the ranks agree with exact rational arithmetic, also where a float product falls just beside an integer
+    for percent in range(1, 100):
+        for n in (9, 19, 24, 49, 99, 149, 299, 899, 5571, 38190):
+            ell = math.floor((n + 1) * Fraction(percent, 100))
+            assert uq.coverage_beta(n, percent / 100) == (n + 1 - ell, ell)
 
 
 @pytest.mark.parametrize("n, alpha", [(50, 0.1), (200, 0.2)])

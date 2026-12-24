@@ -25,6 +25,17 @@ from scipy import stats
 # ------------------------------------------------------------------------------------------------ conformal
 
 
+def _rank_from_top(n, alpha):
+    """floor((n + 1) alpha), the number l of Vovk (2012); n + 1 - l equals ceil((n + 1)(1 - alpha)).
+
+    In floating point 10 * (1 - 0.7) is 3.0000000000000004 and 50 * 0.58 is 28.999999999999996, which would shift
+    the rank by one; the small tolerance undoes such rounding.
+    """
+    if not 0 < alpha < 1:
+        raise ValueError("alpha must lie between 0 and 1")
+    return math.floor((n + 1) * alpha + 1e-9)
+
+
 def conformal_quantile(scores, alpha):
     """The ceil((n + 1)(1 - alpha))-th smallest of n calibration scores (inf if that rank exceeds n).
 
@@ -35,7 +46,7 @@ def conformal_quantile(scores, alpha):
     n = len(s)
     if n == 0:
         raise ValueError("no calibration scores")
-    k = math.ceil((n + 1) * (1 - alpha))
+    k = n + 1 - _rank_from_top(n, alpha)
     return math.inf if k > n else float(s[k - 1])
 
 
@@ -45,7 +56,7 @@ def coverage_beta(n, alpha):
     The coverage of a split-conformal interval, given the calibration set and evaluated on infinitely many test
     points, is Beta(n + 1 - l, l) distributed with l = floor((n + 1) alpha) (Vovk 2012).
     """
-    ell = math.floor((n + 1) * alpha)
+    ell = _rank_from_top(n, alpha)
     return n + 1 - ell, ell
 
 
