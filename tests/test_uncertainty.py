@@ -37,6 +37,9 @@ def test_coverage_beta_parameters():
     # a level just below a boundary keeps its own, larger rank
     assert uq.coverage_beta(9, 0.3) == (7, 3)
     assert uq.coverage_beta(9, 0.29999999999) == (8, 2)
+    # but levels within 2^-53 are one level: 1 - 0.68 is the float just below 0.32
+    assert 1 - 0.68 == math.nextafter(0.32, 0)
+    assert uq.coverage_beta(24, 1 - 0.68) == uq.coverage_beta(24, 0.32) == (17, 8)
 
 
 @pytest.mark.parametrize("n, alpha", [(50, 0.1), (200, 0.2)])
