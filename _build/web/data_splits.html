@@ -185,7 +185,7 @@ table.heat td.c { color: #141412; }
         <div class="card src">
           <h3>Sources</h3>
           <p><b>Data:</b> JARVIS-DFT (K. Choudhary et al., <i>npj Comput. Mater.</i> 6, 173, 2020), snapshots 2021.8.18 and 2025.9.24 via jarvis-tools.</p>
-          <p><b>Comparison:</b> K. Li et al., arXiv:2406.06489 (2024), per-element R² of XGBoost on JARVIS 2022.12.12, read from their Supplementary Figure 2.</p>
+          <p><b>Comparison:</b> K. Li et al., <i>Commun. Mater.</i> 6, 9 (2025), arXiv:2406.06489 (2024), per-element R² of XGBoost on JARVIS 2022.12.12, read from their Supplementary Figure 2.</p>
           <p><b>Symmetry:</b> spglib; Wyckoff sets of the normalizers from PyXtal (MIT licence; Bilbao Crystallographic Server, WYCKSETS).</p>
         </div>
       </section>
@@ -401,7 +401,7 @@ function renderPTable() {
   const spacer = el("div", "el gap"); spacer.style.gridRow = "8"; spacer.style.gridColumn = "1"; spacer.style.aspectRatio = "6 / 1"; host.append(spacer);
   $("ptSub").textContent = `Colour: ${C.label}. Grey: fewer than ${D.about.min_materials} materials, not tested.`;
   const sc = $("ptScale"); sc.textContent = ""; const bar = el("div", "bar");
-  bar.style.background = `linear-gradient(to right, ${(S.color === "r2" ? stops : stops).map((s) => s).join(", ")})`;
+  bar.style.background = `linear-gradient(to right, ${stops.join(", ")})`;
   sc.append(el("span", null, S.color === "bias" ? "Bias" : S.color === "r2" ? "R²" : "MAE"), bar); const lb = el("div", "lbl"); for (const t of COLOR[S.color].ticks) lb.append(el("span", null, t)); sc.append(lb);
 }
 const liChart = new Chart($("cLi"), { square: true, maxH: 380, m: { l: 50, r: 12, t: 10, b: 40 } });
