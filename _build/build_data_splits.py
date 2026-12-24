@@ -603,7 +603,7 @@ print(f"fits repeated after a thread-pool error on Windows (the results do not c
 md(r"""
 ## 9. Data for the interactive page
 
-The numbers behind the figures, per element, per split and per distance bin, and a random sample of 1000 predictions per test set are written to `data_splits_results.json`; `_build/build_web_data_splits.py` turns it into the interactive page `web/data_splits.html`.
+The numbers behind the figures, per element, per split and per distance bin, and a random sample of 1000 predictions per test set are written to `data_splits_results.json`; `_build/build_web.py data_splits` turns it into the interactive page `web/data_splits.html`.
 """)
 
 code(r"""

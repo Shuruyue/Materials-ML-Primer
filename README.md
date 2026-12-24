@@ -1,11 +1,14 @@
 # Materials ML Primer
 
+[![CI](https://github.com/Shuruyue/Materials-ML-Primer/actions/workflows/ci.yml/badge.svg)](https://github.com/Shuruyue/Materials-ML-Primer/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-**Status: complete.** All six experiments are done, and the repository is archived. The last one found that the most robust predictor of JARVIS formation energies here is not a model trained on them but a pretrained potential's own energy: CHGNet's energy per atom with one constant per element reaches 0.069 eV/atom on a random split and 0.070 on structure types absent from training, where it beats every model in this repository, CGCNN included (0.084). It works because CHGNet learned the MP2020-corrected energies of the Materials Project; MACE-MP-0b3, which learned the uncorrected ones, does not transfer this way. Read the [experiment](experiments/pretrained_features/).
+**Status: complete.** All six experiments are done. The last one found that the most robust predictor of JARVIS formation energies here is not a model trained on them but a pretrained potential's own energy: CHGNet's energy per atom with one constant per element reaches 0.069 eV/atom on a random split and 0.070 on structure types absent from training, where it beats every model in this repository, CGCNN included (0.084). It works because CHGNet learned the MP2020-corrected energies of the Materials Project; MACE-MP-0b3, which learned the uncorrected ones, does not transfer this way. Read the [experiment](experiments/pretrained_features/).
 
 [![Test R² when all compounds of one element are held out: descriptors against the frozen features of MACE-MP-0b3, CHGNet and Orb v3](experiments/pretrained_features/figures/leave_one_element_out.png)](experiments/pretrained_features/)
+
+**Interactive page:** [accuracy under different train/test splits](https://shuruyue.github.io/Materials-ML-Primer/web/data_splits.html), from the `data_splits` experiment.
 
 **Next.** Future work will build a research question on these tools and findings, in a separate repository.
 
