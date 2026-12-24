@@ -36,7 +36,7 @@ def feature_file(runs, X, settings=None):
     return {"X": X, "settings": np.array(json.dumps(settings, sort_keys=True)), "digest": runs.digest(X)}
 
 
-def setup(runs, added=False):
+def make_case(runs, added=False):
     rng = np.random.default_rng(0)
     X, X_add = rng.normal(size=(N, 4)).astype(np.float32), rng.normal(size=(N_ADDED, 4)).astype(np.float32)
     d = {"y": 2.0 * X[:, 0] + rng.normal(scale=0.1, size=N)}
@@ -52,7 +52,7 @@ def changed(X):
 
 
 def test_a_fit_is_reused_on_the_same_features_and_materials(runs):
-    d, task, feats = setup(runs)
+    d, task, feats = make_case(runs)
     first, how = runs.fit(d, "m", task, feats)
     assert how == "computed"
     again, how = runs.fit(d, "m", task, feats)
@@ -62,7 +62,7 @@ def test_a_fit_is_reused_on_the_same_features_and_materials(runs):
 
 
 def test_a_fit_on_other_features_is_not_reused(runs):
-    d, task, feats = setup(runs)
+    d, task, feats = make_case(runs)
     runs.fit(d, "m", task, feats)
     other = [feature_file(runs, changed(feats[0]["X"])), feats[1]]
     assert runs.fit(d, "m", task, other, compute=False) is None
@@ -71,7 +71,7 @@ def test_a_fit_on_other_features_is_not_reused(runs):
 
 @pytest.mark.parametrize("part", ["train", "val", "cal", "test"])
 def test_a_fit_on_other_materials_is_not_reused(runs, part):
-    d, task, feats = setup(runs)
+    d, task, feats = make_case(runs)
     runs.fit(d, "m", task, feats)
     moved = SimpleNamespace(**{**vars(task), part: getattr(task, part)[1:]})
     assert runs.fit(d, "m", moved, feats, compute=False) is None
@@ -79,7 +79,7 @@ def test_a_fit_on_other_materials_is_not_reused(runs, part):
 
 def test_only_a_prospective_fit_depends_on_the_added_materials_features(runs):
     for added in (False, True):
-        d, task, feats = setup(runs, added=added)
+        d, task, feats = make_case(runs, added=added)
         runs.fit(d, f"m{added}", task, feats)
         other = [feats[0], feature_file(runs, changed(feats[1]["X"]))]
         result = runs.fit(d, f"m{added}", task, other, compute=False)
@@ -89,7 +89,7 @@ def test_only_a_prospective_fit_depends_on_the_added_materials_features(runs):
 def test_the_rotated_variant_needs_no_added_materials(runs):
     assert runs.parts("orb-v3-omat-rotated") == ("2021",)
     assert runs.parts("orb-v3-omat") == ("2021", "added")
-    d, task, feats = setup(runs)
+    d, task, feats = make_case(runs)
     assert runs.fit(d, "orb-v3-omat-rotated", task, feats[:1])[1] == "computed"
 
 
@@ -103,7 +103,7 @@ def legacy(path):
 
 def test_fits_stored_before_the_digest_are_reused_while_the_features_have_version_1_settings(runs):
     assert runs.FEATURE_SETTINGS == runs.LEGACY_FEATURE_SETTINGS
-    d, task, feats = setup(runs)
+    d, task, feats = make_case(runs)
     runs.fit(d, "m", task, feats)
     path = runs.CACHE / "fits" / "m" / "task.npz"
     legacy(path)
@@ -116,7 +116,7 @@ def test_fits_stored_before_the_digest_are_reused_while_the_features_have_versio
 
 
 def test_fits_stored_before_the_digest_still_check_the_calibration_and_test_materials(runs):
-    d, task, feats = setup(runs)
+    d, task, feats = make_case(runs)
     runs.fit(d, "m", task, feats)
     legacy(runs.CACHE / "fits" / "m" / "task.npz")
     moved = SimpleNamespace(**{**vars(task), "test": task.test[1:]})
