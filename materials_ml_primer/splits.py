@@ -45,7 +45,8 @@ def group_split(groups, seed, fractions=(0.8, 0.1, 0.1)):
     set until it holds at least ``fractions[2] * n`` samples, then for the validation set until the two
     together hold at least ``(fractions[2] + fractions[1]) * n``; the rest is the training set. The test set
     therefore overshoots its target by less than the size of one group, and the validation set misses its own
-    by less than one group in either direction (it gets at least one group if its fraction is positive).
+    by less than one group in either direction. If its fraction is positive, it gets at least one group, unless
+    the test set has taken all of them.
     """
     f = _check_fractions(fractions)
     index = {}

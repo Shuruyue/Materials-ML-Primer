@@ -45,8 +45,8 @@ def conformal_quantile(scores, alpha):
 
     With exchangeable calibration and test points, a test score falls at or below it with probability at least
     1 - alpha, and at most 1 - alpha + 1/(n + 1) for continuous scores (Angelopoulos & Bates, Theorem D.1-D.2).
-    alpha is read to within 2^-53 = 1.1e-16, so that 0.1 and 1 - 0.9 give the same rank; the bounds hold to that
-    precision.
+    alpha must lie between 0 and 1 (ValueError otherwise). It is read to within 2^-53 = 1.1e-16, so that 0.1 and
+    1 - 0.9 give the same rank; the bounds hold to that precision.
     """
     s = np.sort(np.asarray(scores, dtype=float))
     n = len(s)
