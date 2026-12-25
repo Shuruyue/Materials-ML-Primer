@@ -400,28 +400,31 @@ code(r"""
 # in oxides and fluorides, of each +U metal, on the 2021 materials with no other MP2020-corrected anion
 from pymatgen.analysis.compatibility import MP2020_COMPAT_CONFIG
 
-MIX = MP2020_COMPAT_CONFIG["Corrections"]["GGAUMixingCorrections"]["O"]       # the same for F (pymatgen checks it)
-ANION = MP2020_COMPAT_CONFIG["Corrections"]["CompositionCorrections"]
-others = [e for e in ANION if e in COL and e not in ("O", "F")]
-clean = (FRAC[:, [COL[e] for e in others]] == 0).all(axis=1)
-has_anion = (FRAC[:, COL["O"]] > 0) | (FRAC[:, COL["F"]] > 0)
-species = ["O", "F"] + list(MIX)
-A = np.column_stack([FRAC[:, COL["O"]], FRAC[:, COL["F"]]] + [FRAC[:, COL[e]] * has_anion for e in MIX]
-                    + [np.ones(len(FRAC))])[clean]
-D = (FEAT["chgnet-0.3.0"][0]["energy"] - FEAT["mace-mp-0b3"][0]["energy"])[clean]
-coef = np.linalg.lstsq(A, D, rcond=None)[0]
-mp2020 = [ANION["oxide"], ANION["F"]] + [MIX[e] for e in MIX] + [0.0]
-print(f"E_CHGNet - E_MACE on {clean.sum()} materials without {', '.join(others)} (eV per atom of the species)")
-print(f"{'species':8s} {'fitted':>8s} {'MP2020':>8s}")
-for s, c, e in zip(species + ["const"], coef, mp2020, strict=True):
-    print(f"{s:8s} {c:8.3f} {e:8.3f}")
-metals = (A[:, 2:-1].sum(axis=1) == 0) & (A[:, 1] == 0) & (A[:, 0] > 0)
-free = (A[:, :-1].sum(axis=1) == 0)
-print(f"oxides without fluorine or a +U metal ({metals.sum()}): median of (E_CHGNet - E_MACE) / x_O "
-      f"{np.median(D[metals] / A[metals, 0]):+.3f} (MP2020 oxide correction {ANION['oxide']:+.3f})")
-print(f"materials without any corrected species ({free.sum()}): median E_CHGNet - E_MACE {np.median(D[free]):+.3f} eV/atom")
-summary.append(("E_CHGNet - E_MACE per O atom, oxides without F or a +U metal", f"{np.median(D[metals] / A[metals, 0]):+.3f}",
-                f"MP2020 {ANION['oxide']:+.3f}", "pymatgen MP2020Compatibility.yaml"))
+if {"chgnet-0.3.0", "mace-mp-0b3"} <= FEAT.keys():
+    MIX = MP2020_COMPAT_CONFIG["Corrections"]["GGAUMixingCorrections"]["O"]       # the same for F (pymatgen checks it)
+    ANION = MP2020_COMPAT_CONFIG["Corrections"]["CompositionCorrections"]
+    others = [e for e in ANION if e in COL and e not in ("O", "F")]
+    clean = (FRAC[:, [COL[e] for e in others]] == 0).all(axis=1)
+    has_anion = (FRAC[:, COL["O"]] > 0) | (FRAC[:, COL["F"]] > 0)
+    species = ["O", "F"] + list(MIX)
+    A = np.column_stack([FRAC[:, COL["O"]], FRAC[:, COL["F"]]] + [FRAC[:, COL[e]] * has_anion for e in MIX]
+                        + [np.ones(len(FRAC))])[clean]
+    D = (FEAT["chgnet-0.3.0"][0]["energy"] - FEAT["mace-mp-0b3"][0]["energy"])[clean]
+    coef = np.linalg.lstsq(A, D, rcond=None)[0]
+    mp2020 = [ANION["oxide"], ANION["F"]] + [MIX[e] for e in MIX] + [0.0]
+    print(f"E_CHGNet - E_MACE on {clean.sum()} materials without {', '.join(others)} (eV per atom of the species)")
+    print(f"{'species':8s} {'fitted':>8s} {'MP2020':>8s}")
+    for s, c, e in zip(species + ["const"], coef, mp2020, strict=True):
+        print(f"{s:8s} {c:8.3f} {e:8.3f}")
+    metals = (A[:, 2:-1].sum(axis=1) == 0) & (A[:, 1] == 0) & (A[:, 0] > 0)
+    free = (A[:, :-1].sum(axis=1) == 0)
+    print(f"oxides without fluorine or a +U metal ({metals.sum()}): median of (E_CHGNet - E_MACE) / x_O "
+          f"{np.median(D[metals] / A[metals, 0]):+.3f} (MP2020 oxide correction {ANION['oxide']:+.3f})")
+    print(f"materials without any corrected species ({free.sum()}): median E_CHGNet - E_MACE "
+          f"{np.median(D[free]):+.3f} eV/atom")
+    summary.append(("E_CHGNet - E_MACE per O atom, oxides without F or a +U metal",
+                    f"{np.median(D[metals] / A[metals, 0]):+.3f}", f"MP2020 {ANION['oxide']:+.3f}",
+                    "pymatgen MP2020Compatibility.yaml"))
 """)
 
 md(r"""
