@@ -8,16 +8,16 @@ version = "0.1.0"
 description = "Small, verified building blocks for machine learning on crystal structures"
 readme = "README.md"
 license = "MIT"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 requires-python = ">=3.12"
 authors = [{ name = "Shuruyue" }]
-dependencies = ["numpy>=1.26", "scipy", "jarvis-tools", "spglib>=2.5"]
+dependencies = ["numpy>=2.0", "scipy", "jarvis-tools", "spglib>=2.5"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "pymatgen"]
-notebooks = ["matplotlib", "scikit-learn>=1.6", "pymatgen", "jupyterlab", "ipykernel", "nbconvert"]
+notebooks = ["matplotlib", "scikit-learn>=1.7", "pymatgen", "jupyterlab", "ipykernel", "nbconvert"]
 # materials_ml_primer.cgcnn and .uncertainty (install PyTorch for your CUDA version first; see environment.yml)
-models = ["torch", "pymatgen", "scikit-learn>=1.6", "gpytorch"]
+models = ["torch", "pymatgen", "scikit-learn>=1.7", "gpytorch"]
 # materials_ml_primer.pretrained: the versions the experiment was run with
 pretrained = ["torch", "ase", "mace-torch==0.3.17", "chgnet==0.4.2", "orb-models==0.7.0"]
 

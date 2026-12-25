@@ -62,7 +62,7 @@ Does a network that reads the crystal structure itself do better than gradient b
 
 | Quantity | This run | Check | Check from |
 |---|---|---|---|
-| Outputs of 300 crystals with the same weights as the authors' code | largest difference 2.4 × 10⁻⁷ (training mode) and 1.2 × 10⁻⁶ (evaluation mode), outputs up to 1.9 | equal up to float32 rounding | txie-93/cgcnn, commit f42ab23 |
+| Outputs of 300 crystals with the same weights as the authors' code | largest difference 2.4 × 10⁻⁷ (training mode) and 1.5 × 10⁻⁶ (evaluation mode), outputs up to 1.9 | equal up to float32 rounding | txie-93/cgcnn, commit f42ab23 |
 | Neighbor lists and distances of 2000 JARVIS structures | identical in 2000 of 2000 | identical | the original's construction (`Structure.get_all_neighbors`, sorted by distance) |
 | CIF path of the leaderboard run, 300 structures | atoms move at most 6.3 × 10⁻⁴ Å, neighbor distances change at most 6.0 × 10⁻⁴ Å; atoms reordered in 48 | only the rounding of CIF coordinates | jarvis-tools CIF writer and the original `CIFData` |
 | Test MAE on the leaderboard split, one network | 0.0641 ± 0.0012 eV/atom (5 seeds, 0.0627–0.0656) | 0.0625 | JARVIS leaderboard, CGCNN entry (Choudhary et al. 2024) |

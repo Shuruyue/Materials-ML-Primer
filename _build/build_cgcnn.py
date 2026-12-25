@@ -222,7 +222,7 @@ print(f"  after matching: largest difference of a neighbor distance {worst_dist:
 """)
 
 md(r"""
-The CIF path changes the input only by the rounding of the coordinates in the CIF file (well below 10⁻³ Å) and by the order of the atoms, which the network does not see. So training on the JARVIS structures directly, as here, is training on the leaderboard's graphs.
+The CIF path changes the input only by the rounding of the coordinates in the CIF file (below 10⁻³ Å) and by the order of the atoms, which the network does not see. So training on the JARVIS structures directly, as here, is training on the leaderboard's graphs.
 
 ## 3. Validation: the JARVIS leaderboard
 

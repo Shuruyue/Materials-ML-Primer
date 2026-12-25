@@ -467,7 +467,7 @@ for s in cov_table:
 md(r"""
 ### Per element
 
-Leave one element out gives one test set per element. For each, the coverage of two conformal variants, against the MAE of the ensemble on that element.
+Leave one element out gives one test set per element. For each, the coverage of three conformal variants, against the MAE of the ensemble on that element.
 """)
 
 code(r"""
